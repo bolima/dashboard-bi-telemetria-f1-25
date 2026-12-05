@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard BI Interativo — Levantamento de Dados (Telemetria F1 25)</title>
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --navy-light: #2C3E50;
+    --steel: #3B5278;
+    --bg: #F3F5F8;
+    --card: #FFFFFF;
+    --border: #D0D7DE;
+    --text: #1F2328;
+    --muted: #57606A;
+    --green: #137333;
+    --green-bg: #E6F4EA;
+    --red: #C5221F;
+    --red-bg: #FCE8E6;
+    --amber: #B06000;
+    --amber-bg: #FEF7E0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Calibri, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+  header { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); color: #fff; padding: 20px 32px; border-bottom: 4px solid var(--steel); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+  header h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+  header p { font-size: 12px; color: #D9E1F2; margin-top: 4px; }
+  .btn-print { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 8px 14px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-print:hover { background: rgba(255,255,255,0.25); }
+  .container { max-width: 1340px; margin: 20px auto; padding: 0 22px 36px; }
+  .toolbar { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--navy); border-radius: 6px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+  .toolbar-left label { font-weight: 700; font-size: 13px; color: var(--navy); display: block; }
+  .toolbar-left span { font-size: 12px; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn-filter { border: 1px solid var(--border); background: #F7F9FC; color: var(--text); padding: 7px 13px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+  .btn-filter:hover { border-color: var(--navy); }
+  .btn-filter.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .toggle-valid { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--navy); background: #EEF2F7; padding: 7px 12px; border-radius: 5px; border: 1px solid var(--border); cursor: pointer; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 1050px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 6px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+  .kpi-title { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi-value { font-size: 24px; font-weight: 700; color: var(--navy); margin: 5px 0 3px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); margin-bottom: 18px; }
+  .panel h2 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .panel h2 span { font-size: 11px; font-weight: 400; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 8px 9px; font-weight: 600; position: sticky; top: 0; }
+  td { padding: 7px 9px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #F7F9FC; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ctr { text-align: center; }
+  .bar-group { margin-bottom: 11px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; font-weight: 600; }
+  .bar-track { background: #E9EEF5; height: 15px; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.35s ease; }
+  .table-scroll { max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; }
+  .legend { display: flex; gap: 16px; font-size: 11.5px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  footer { text-align: center; font-size: 11.5px; color: var(--muted); padding: 14px; border-top: 1px solid var(--border); margin-top: 10px; }
+  @media print {
+    .btn-print, .controls { display: none !important; }
+    .table-scroll { max-height: none; overflow: visible; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>DASHBOARD DE BI — LEVANTAMENTO DE DADOS E TELEMETRIA AUTOMOBILÍSTICA (EA SPORTS F1 25)</h1>
+    <p>Disciplina: Levantamento de Dados | Curso: IA e Ciência de Dados (Universidade Anhanguera) | Aluno: Bruno de Oliveira Lima</p>
+  </div>
+  <button class="btn-print" onclick="window.print()">Imprimir / Exportar PDF</button>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <label id="filter-title">Visão Ativa: Todas as Sessões Experimentais (N = 35 voltas)</label>
+      <span id="filter-desc">Comparativo consolidado: Interlagos Pré-Calibração (S1), Interlagos Pós-Calibração (S2) e Melbourne (S3)</span>
+    </div>
+    <div class="controls">
+      <button class="btn-filter active" onclick="setSession('ALL', this)">Todas (35v)</button>
+      <button class="btn-filter" onclick="setSession('S1', this)">S1: Interlagos Pré-G29 (16v)</button>
+      <button class="btn-filter" onclick="setSession('S2', this)">S2: Interlagos Pós-G29 (7v)</button>
+      <button class="btn-filter" onclick="setSession('S3', this)">S3: Melbourne Pós-G29 (12v)</button>
+      <label class="toggle-valid">
+        <input type="checkbox" id="chk-valid" onchange="renderAll()"> Somente Voltas Válidas
+      </label>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Amostra Filtrada</div>
+      <div class="kpi-value" id="kpi-n">35 voltas</div>
+      <div class="kpi-sub" id="kpi-n-sub">14 válidas / 21 invalidadas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Taxa de Voltas Válidas</div>
+      <div class="kpi-value" id="kpi-valid-rate">40,0%</div>
+      <div class="kpi-sub" id="kpi-valid-sub">Interlagos: 31,3% → 85,7% (+54,4 p.p.)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Melhor Volta Válida</div>
+      <div class="kpi-value" id="kpi-best">1:15.145</div>
+      <div class="kpi-sub" id="kpi-best-sub">Média válidas: 1:18.670</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Média Travamentos Severos</div>
+      <div class="kpi-value" id="kpi-sev">5,94 / v</div>
+      <div class="kpi-sub" id="kpi-sev-sub">Queda de 26,9% em Interlagos (6,25 → 4,57)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Uso de Flashbacks</div>
+      <div class="kpi-value" id="kpi-fb">13 voltas</div>
+      <div class="kpi-sub" id="kpi-fb-sub">37,1% do total (0% na Sessão 2)</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Evolução Volta a Volta — Tempo de Volta (s) <span id="chart-lap-subtitle">Todas as sessões</span></h2>
+      <div id="svg-lap-chart" style="width:100%; overflow-x:auto;"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#137333;"></i>Volta Válida (Dentro dos limites)</span>
+        <span><i class="dot" style="background:#C5221F;"></i>Volta Invalidada (Limite de pista / incidente)</span>
+        <span><i class="dot" style="background:#1B2A4A;"></i>Linha de Tendência da Sessão</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Comparativo Experimental — Teste A/B (Logitech G29) <span>Métricas por Sessão</span></h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Sessão</th>
+            <th class="num">Voltas</th>
+            <th class="num">Válidas</th>
+            <th class="num">Validade</th>
+            <th class="num">Melhor Válida</th>
+            <th class="num">Trav. Sev/v</th>
+            <th class="num">Flashbacks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>S1: Interlagos Pré-G29</strong></td>
+            <td class="num">16</td>
+            <td class="num">5</td>
+            <td class="num"><span class="badge badge-red">31,3%</span></td>
+            <td class="num">1:15.145</td>
+            <td class="num">6,25</td>
+            <td class="num">10 (62,5%)</td>
+          </tr>
+          <tr>
+            <td><strong>S2: Interlagos Pós-G29</strong></td>
+            <td class="num">7</td>
+            <td class="num">6</td>
+            <td class="num"><span class="badge badge-green">85,7%</span></td>
+            <td class="num">1:15.580</td>
+            <td class="num">4,57</td>
+            <td class="num">0 (0,0%)</td>
+          </tr>
+          <tr>
+            <td><strong>S3: Melbourne Pós-G29</strong></td>
+            <td class="num">12</td>
+            <td class="num">3</td>
+            <td class="num"><span class="badge badge-amber">25,0%</span></td>
+            <td class="num">1:25.612</td>
+            <td class="num">6,25</td>
+            <td class="num">3 (25,0%)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:16px;">
+        <div class="bar-group">
+          <div class="bar-label"><span>Taxa de Voltas Válidas — S1 (Pré-Calibração)</span><span>31,3%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:31.3%; background:#C5221F;"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>Taxa de Voltas Válidas — S2 (Pós-Calibração G29)</span><span>85,7%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:85.7%; background:#137333;"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>Taxa de Voltas Válidas — S3 (Melbourne Pista Nova)</span><span>25,0%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:25.0%; background:#B06000;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Diagnóstico por Curva — Perda de Tempo vs. Volta de Referência <span id="curva-subtitle">Interlagos & Melbourne</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Circuito</th>
+          <th>Curva</th>
+          <th>Nome</th>
+          <th class="num">Gap Antes (ms)</th>
+          <th class="num">Gap Depois (ms)</th>
+          <th class="num">Variação</th>
+          <th>Diagnóstico de Telemetria (Pedal e Marcha)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-curvas"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Base Granular de Telemetria (Tabela Fato — Filtro Dinâmico) <span id="table-count-label">Exibindo 35 registros</span></h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Sessão</th>
+            <th class="ctr">Volta</th>
+            <th class="num">Tempo</th>
+            <th class="num">Setor 1 (ms)</th>
+            <th class="num">Setor 2 (ms)</th>
+            <th class="num">Setor 3 (ms)</th>
+            <th class="num">Trav. Totais</th>
+            <th class="num">Trav. Severos</th>
+            <th class="num">Rodadas</th>
+            <th class="ctr">Flashback</th>
+            <th class="ctr">Válida</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-laps"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Projeto Acadêmico — Levantamento de Dados (Universidade Anhanguera) | Pipeline ETL: Coleta UDP 60Hz → Limpeza e Modelagem Dimensional → BI Interativo | Bruno de Oliveira Lima (2026)
+</footer>
+
+<script>
+const LAPS_DATA = [{"id": "S01_V01", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 1, "tempo_fmt": "1:21.910", "tempo_ms": 81910, "tempo_s": 81.91, "s1_ms": 19973, "s2_ms": 43989, "s3_ms": 17948, "vel_max": 310, "violacoes": 1, "trav_tot": 17, "trav_lev": 0, "trav_med": 3, "trav_sev": 14, "rodadas": 2, "flashback": true, "valida": false, "setores_inv": "2|3"}, {"id": "S01_V02", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 2, "tempo_fmt": "1:17.679", "tempo_ms": 77679, "tempo_s": 77.679, "s1_ms": 19699, "s2_ms": 40108, "s3_ms": 17871, "vel_max": 310, "violacoes": 1, "trav_tot": 16, "trav_lev": 1, "trav_med": 0, "trav_sev": 15, "rodadas": 7, "flashback": false, "valida": false, "setores_inv": "2|3"}, {"id": "S01_V03", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 3, "tempo_fmt": "1:18.638", "tempo_ms": 78638, "tempo_s": 78.638, "s1_ms": 19125, "s2_ms": 41602, "s3_ms": 17910, "vel_max": 310, "violacoes": 1, "trav_tot": 7, "trav_lev": 1, "trav_med": 1, "trav_sev": 5, "rodadas": 0, "flashback": true, "valida": false, "setores_inv": "2|3"}, {"id": "S01_V04", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 4, "tempo_fmt": "1:17.610", "tempo_ms": 77610, "tempo_s": 77.61, "s1_ms": 19170, "s2_ms": 41018, "s3_ms": 17421, "vel_max": 311, "violacoes": 1, "trav_tot": 16, "trav_lev": 1, "trav_med": 4, "trav_sev": 11, "rodadas": 0, "flashback": true, "valida": false, "setores_inv": "1|2|3"}, {"id": "S01_V05", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 5, "tempo_fmt": "1:16.304", "tempo_ms": 76304, "tempo_s": 76.304, "s1_ms": 19060, "s2_ms": 39798, "s3_ms": 17446, "vel_max": 310, "violacoes": 0, "trav_tot": 4, "trav_lev": 0, "trav_med": 1, "trav_sev": 3, "rodadas": 0, "flashback": true, "valida": true, "setores_inv": "Nenhum"}, {"id": "S01_V06", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 6, "tempo_fmt": "1:16.096", "tempo_ms": 76096, "tempo_s": 76.096, "s1_ms": 18758, "s2_ms": 39882, "s3_ms": 17455, "vel_max": 311, "violacoes": 1, "trav_tot": 7, "trav_lev": 3, "trav_med": 1, "trav_sev": 3, "rodadas": 0, "flashback": false, "valida": false, "setores_inv": "1|2|3"}, {"id": "S01_V07", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 7, "tempo_fmt": "1:16.905", "tempo_ms": 76905, "tempo_s": 76.905, "s1_ms": 19565, "s2_ms": 39901, "s3_ms": 17438, "vel_max": 310, "violacoes": 0, "trav_tot": 7, "trav_lev": 2, "trav_med": 1, "trav_sev": 4, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S01_V08", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 8, "tempo_fmt": "1:16.159", "tempo_ms": 76159, "tempo_s": 76.159, "s1_ms": 19458, "s2_ms": 39606, "s3_ms": 17094, "vel_max": 310, "violacoes": 0, "trav_tot": 6, "trav_lev": 0, "trav_med": 0, "trav_sev": 6, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S01_V09", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 9, "tempo_fmt": "1:17.704", "tempo_ms": 77704, "tempo_s": 77.704, "s1_ms": 20207, "s2_ms": 39788, "s3_ms": 17707, "vel_max": 310, "violacoes": 1, "trav_tot": 8, "trav_lev": 1, "trav_med": 0, "trav_sev": 7, "rodadas": 1, "flashback": true, "valida": false, "setores_inv": "2|3"}, {"id": "S01_V10", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 10, "tempo_fmt": "1:15.744", "tempo_ms": 75744, "tempo_s": 75.744, "s1_ms": 18955, "s2_ms": 39603, "s3_ms": 17185, "vel_max": 310, "violacoes": 1, "trav_tot": 5, "trav_lev": 1, "trav_med": 0, "trav_sev": 4, "rodadas": 0, "flashback": true, "valida": false, "setores_inv": "1|2|3"}, {"id": "S01_V11", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 11, "tempo_fmt": "1:21.235", "tempo_ms": 81235, "tempo_s": 81.235, "s1_ms": 19039, "s2_ms": 40285, "s3_ms": 21911, "vel_max": 311, "violacoes": 1, "trav_tot": 8, "trav_lev": 2, "trav_med": 1, "trav_sev": 5, "rodadas": 1, "flashback": true, "valida": false, "setores_inv": "2|3"}, {"id": "S01_V12", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 12, "tempo_fmt": "1:16.412", "tempo_ms": 76412, "tempo_s": 76.412, "s1_ms": 19534, "s2_ms": 39081, "s3_ms": 17795, "vel_max": 315, "violacoes": 0, "trav_tot": 6, "trav_lev": 0, "trav_med": 1, "trav_sev": 5, "rodadas": 0, "flashback": true, "valida": true, "setores_inv": "Nenhum"}, {"id": "S01_V13", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 13, "tempo_fmt": "1:17.450", "tempo_ms": 77450, "tempo_s": 77.45, "s1_ms": 19310, "s2_ms": 40756, "s3_ms": 17384, "vel_max": 309, "violacoes": 1, "trav_tot": 6, "trav_lev": 0, "trav_med": 2, "trav_sev": 4, "rodadas": 0, "flashback": true, "valida": false, "setores_inv": "1|2|3"}, {"id": "S01_V14", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 14, "tempo_fmt": "1:16.193", "tempo_ms": 76193, "tempo_s": 76.193, "s1_ms": 19177, "s2_ms": 39450, "s3_ms": 17566, "vel_max": 310, "violacoes": 1, "trav_tot": 9, "trav_lev": 2, "trav_med": 2, "trav_sev": 5, "rodadas": 2, "flashback": true, "valida": false, "setores_inv": "2|3"}, {"id": "S01_V15", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 15, "tempo_fmt": "1:15.145", "tempo_ms": 75145, "tempo_s": 75.145, "s1_ms": 19185, "s2_ms": 38289, "s3_ms": 17670, "vel_max": 310, "violacoes": 0, "trav_tot": 6, "trav_lev": 0, "trav_med": 0, "trav_sev": 6, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S01_V16", "sid": "S1", "sessao": "S1 - Interlagos (Pré-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Padrão (Lin. Freio 25 / Sat. 0)", "volta": 16, "tempo_fmt": "1:14.473", "tempo_ms": 74473, "tempo_s": 74.473, "s1_ms": 19146, "s2_ms": 38047, "s3_ms": 17278, "vel_max": 311, "violacoes": 1, "trav_tot": 5, "trav_lev": 1, "trav_med": 1, "trav_sev": 3, "rodadas": 0, "flashback": false, "valida": false, "setores_inv": "1|2|3"}, {"id": "S02_V01", "sid": "S2", "sessao": "S2 - Interlagos (Pós-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 1, "tempo_fmt": "1:16.966", "tempo_ms": 76966, "tempo_s": 76.966, "s1_ms": 19208, "s2_ms": 40409, "s3_ms": 17348, "vel_max": 310, "violacoes": 0, "trav_tot": 9, "trav_lev": 1, "trav_med": 3, "trav_sev": 5, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S02_V02", "sid": "S2", "sessao": "S2 - Interlagos (Pós-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 2, "tempo_fmt": "1:16.595", "tempo_ms": 76595, "tempo_s": 76.595, "s1_ms": 19349, "s2_ms": 38958, "s3_ms": 18286, "vel_max": 310, "violacoes": 0, "trav_tot": 6, "trav_lev": 1, "trav_med": 1, "trav_sev": 4, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S02_V03", "sid": "S2", "sessao": "S2 - Interlagos (Pós-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 3, "tempo_fmt": "1:15.580", "tempo_ms": 75580, "tempo_s": 75.58, "s1_ms": 19945, "s2_ms": 38219, "s3_ms": 17415, "vel_max": 310, "violacoes": 0, "trav_tot": 8, "trav_lev": 0, "trav_med": 1, "trav_sev": 7, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S02_V04", "sid": "S2", "sessao": "S2 - Interlagos (Pós-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 4, "tempo_fmt": "1:15.949", "tempo_ms": 75949, "tempo_s": 75.949, "s1_ms": 18982, "s2_ms": 39041, "s3_ms": 17925, "vel_max": 310, "violacoes": 0, "trav_tot": 3, "trav_lev": 0, "trav_med": 1, "trav_sev": 2, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S02_V05", "sid": "S2", "sessao": "S2 - Interlagos (Pós-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 5, "tempo_fmt": "1:41.678", "tempo_ms": 101678, "tempo_s": 101.678, "s1_ms": 19722, "s2_ms": 64193, "s3_ms": 17762, "vel_max": 310, "violacoes": 1, "trav_tot": 9, "trav_lev": 2, "trav_med": 1, "trav_sev": 6, "rodadas": 8, "flashback": false, "valida": false, "setores_inv": "2|3"}, {"id": "S02_V06", "sid": "S2", "sessao": "S2 - Interlagos (Pós-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 6, "tempo_fmt": "1:16.595", "tempo_ms": 76595, "tempo_s": 76.595, "s1_ms": 19006, "s2_ms": 39900, "s3_ms": 17688, "vel_max": 310, "violacoes": 0, "trav_tot": 4, "trav_lev": 0, "trav_med": 1, "trav_sev": 3, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S02_V07", "sid": "S2", "sessao": "S2 - Interlagos (Pós-Calibração)", "circuito": "Interlagos (Brasil)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 7, "tempo_fmt": "1:16.587", "tempo_ms": 76587, "tempo_s": 76.587, "s1_ms": 20113, "s2_ms": 39124, "s3_ms": 17348, "vel_max": 310, "violacoes": 0, "trav_tot": 6, "trav_lev": 1, "trav_med": 0, "trav_sev": 5, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S03_V01", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 1, "tempo_fmt": "1:37.087", "tempo_ms": 97087, "tempo_s": 97.087, "s1_ms": 37772, "s2_ms": 19784, "s3_ms": 39530, "vel_max": 311, "violacoes": 1, "trav_tot": 21, "trav_lev": 3, "trav_med": 2, "trav_sev": 16, "rodadas": 2, "flashback": false, "valida": false, "setores_inv": "1|2|3"}, {"id": "S03_V02", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 2, "tempo_fmt": "1:52.122", "tempo_ms": 112122, "tempo_s": 112.122, "s1_ms": 33561, "s2_ms": 19625, "s3_ms": 58935, "vel_max": 310, "violacoes": 1, "trav_tot": 8, "trav_lev": 2, "trav_med": 0, "trav_sev": 6, "rodadas": 3, "flashback": false, "valida": false, "setores_inv": "1|2|3"}, {"id": "S03_V03", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 3, "tempo_fmt": "1:48.494", "tempo_ms": 108494, "tempo_s": 108.494, "s1_ms": 31395, "s2_ms": 19312, "s3_ms": 57786, "vel_max": 309, "violacoes": 0, "trav_tot": 6, "trav_lev": 0, "trav_med": 2, "trav_sev": 4, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S03_V04", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 4, "tempo_fmt": "2:03.620", "tempo_ms": 123620, "tempo_s": 123.62, "s1_ms": 50287, "s2_ms": 19201, "s3_ms": 54131, "vel_max": 310, "violacoes": 0, "trav_tot": 6, "trav_lev": 3, "trav_med": 0, "trav_sev": 3, "rodadas": 3, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S03_V05", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 5, "tempo_fmt": "2:05.723", "tempo_ms": 125723, "tempo_s": 125.723, "s1_ms": 69689, "s2_ms": 19025, "s3_ms": 37008, "vel_max": 311, "violacoes": 1, "trav_tot": 27, "trav_lev": 4, "trav_med": 5, "trav_sev": 18, "rodadas": 10, "flashback": false, "valida": false, "setores_inv": "Nenhum"}, {"id": "S03_V06", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 6, "tempo_fmt": "1:27.843", "tempo_ms": 87843, "tempo_s": 87.843, "s1_ms": 30193, "s2_ms": 18803, "s3_ms": 38846, "vel_max": 311, "violacoes": 1, "trav_tot": 7, "trav_lev": 1, "trav_med": 2, "trav_sev": 4, "rodadas": 1, "flashback": true, "valida": false, "setores_inv": "1|2|3"}, {"id": "S03_V07", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 7, "tempo_fmt": "1:25.612", "tempo_ms": 85612, "tempo_s": 85.612, "s1_ms": 30168, "s2_ms": 18784, "s3_ms": 36659, "vel_max": 310, "violacoes": 0, "trav_tot": 4, "trav_lev": 0, "trav_med": 1, "trav_sev": 3, "rodadas": 0, "flashback": false, "valida": true, "setores_inv": "Nenhum"}, {"id": "S03_V08", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 8, "tempo_fmt": "1:29.137", "tempo_ms": 89137, "tempo_s": 89.137, "s1_ms": 31137, "s2_ms": 18773, "s3_ms": 39226, "vel_max": 311, "violacoes": 1, "trav_tot": 8, "trav_lev": 1, "trav_med": 0, "trav_sev": 7, "rodadas": 4, "flashback": true, "valida": false, "setores_inv": "1|2|3"}, {"id": "S03_V09", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 9, "tempo_fmt": "2:00.847", "tempo_ms": 120847, "tempo_s": 120.847, "s1_ms": 44724, "s2_ms": 18853, "s3_ms": 57269, "vel_max": 309, "violacoes": 1, "trav_tot": 9, "trav_lev": 1, "trav_med": 1, "trav_sev": 7, "rodadas": 7, "flashback": true, "valida": false, "setores_inv": "2|3"}, {"id": "S03_V10", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 10, "tempo_fmt": "1:26.245", "tempo_ms": 86245, "tempo_s": 86.245, "s1_ms": 29736, "s2_ms": 18724, "s3_ms": 37784, "vel_max": 311, "violacoes": 1, "trav_tot": 2, "trav_lev": 1, "trav_med": 0, "trav_sev": 1, "rodadas": 0, "flashback": false, "valida": false, "setores_inv": "1|2|3"}, {"id": "S03_V11", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 11, "tempo_fmt": "1:25.702", "tempo_ms": 85702, "tempo_s": 85.702, "s1_ms": 29803, "s2_ms": 18939, "s3_ms": 36959, "vel_max": 310, "violacoes": 1, "trav_tot": 4, "trav_lev": 0, "trav_med": 0, "trav_sev": 4, "rodadas": 0, "flashback": false, "valida": false, "setores_inv": "1|2|3"}, {"id": "S03_V12", "sid": "S3", "sessao": "S3 - Melbourne (Pós-Calibração)", "circuito": "Melbourne (Austrália)", "calibracao": "Otimizada (Lin. Freio 0 / Sat. 15)", "volta": 12, "tempo_fmt": "1:25.521", "tempo_ms": 85521, "tempo_s": 85.521, "s1_ms": 29530, "s2_ms": 18908, "s3_ms": 37082, "vel_max": 311, "violacoes": 1, "trav_tot": 4, "trav_lev": 1, "trav_med": 1, "trav_sev": 2, "rodadas": 0, "flashback": false, "valida": false, "setores_inv": "1|2|3"}];
+const CURVAS_DATA = [{"id": "INT_T01", "circuito": "Interlagos (Brasil)", "curva": "T1", "nome": "S do Senna (Entrada)", "sentido": "Esquerda", "gap_antes": 841, "gap_depois": 450, "ganho": -391, "diagnostico": "Freio 11,7m antes (era 41,5m)", "perda_est": 62}, {"id": "INT_T02", "circuito": "Interlagos (Brasil)", "curva": "T2", "nome": "S do Senna (Saída)", "sentido": "Direita", "gap_antes": 474, "gap_depois": 616, "ganho": 142, "diagnostico": "Acelerador pleno 28,0m tarde", "perda_est": 150}, {"id": "INT_T08", "circuito": "Interlagos (Brasil)", "curva": "T8", "nome": "Laranjinha", "sentido": "Direita", "gap_antes": 884, "gap_depois": 488, "ganho": -396, "diagnostico": "Soltura brusca freio aos 60m", "perda_est": 110}, {"id": "INT_T10", "circuito": "Interlagos (Brasil)", "curva": "T10", "nome": "Bico de Pato", "sentido": "Direita", "gap_antes": 691, "gap_depois": 557, "ganho": -134, "diagnostico": "Atraso 42,3m corrigido na S2", "perda_est": 0}, {"id": "INT_T11", "circuito": "Interlagos (Brasil)", "curva": "T11", "nome": "Mergulho", "sentido": "Esquerda", "gap_antes": 527, "gap_depois": 360, "ganho": -167, "diagnostico": "Melhor modulação de saída", "perda_est": 85}, {"id": "INT_T13", "circuito": "Interlagos (Brasil)", "curva": "T13", "nome": "Subida dos Boxes", "sentido": "Esquerda", "gap_antes": 321, "gap_depois": 362, "ganho": 41, "diagnostico": "Troca tardia de 4ª para 5ª", "perda_est": 95}, {"id": "MEL_T11", "circuito": "Melbourne (Austrália)", "curva": "T11", "nome": "Ascari", "sentido": "Direita", "gap_antes": 13175, "gap_depois": 13175, "ganho": 0, "diagnostico": "Freio 34,7m antecipado", "perda_est": 165}, {"id": "MEL_T12", "circuito": "Melbourne (Austrália)", "curva": "T12", "nome": "Stewart", "sentido": "Direita", "gap_antes": 1527, "gap_depois": 1527, "ganho": 0, "diagnostico": "Acelerador 41,6m atrasado", "perda_est": 89}, {"id": "MEL_T03", "circuito": "Melbourne (Austrália)", "curva": "T3", "nome": "Chicane Fechada", "sentido": "Direita", "gap_antes": 1140, "gap_depois": 1140, "ganho": 0, "diagnostico": "Bloqueio traseiro (11,2m antes)", "perda_est": 75}, {"id": "MEL_T01", "circuito": "Melbourne (Austrália)", "curva": "T1", "nome": "Jones", "sentido": "Direita", "gap_antes": 577, "gap_depois": 577, "ganho": 0, "diagnostico": "Freio 13,3m antecipado", "perda_est": 51}];
+
+let currentSession = 'ALL';
+
+const SESSION_META = {
+  ALL: {
+    title: "Visão Ativa: Todas as Sessões Experimentais (N = 35 voltas)",
+    desc: "Comparativo consolidado: Interlagos Pré-Calibração (S1), Interlagos Pós-Calibração (S2) e Melbourne (S3)"
+  },
+  S1: {
+    title: "Sessão 1: Interlagos — Pré-Calibração (N = 16 voltas)",
+    desc: "Grupo Controle: Pedal de embreagem sem calço | Linearidade Freio 25 / Saturação 0 | Flashbacks permitidos"
+  },
+  S2: {
+    title: "Sessão 2: Interlagos — Pós-Calibração G29 (N = 7 voltas)",
+    desc: "Grupo Experimental: Pedal de freio original com batente | Linearidade 0 / Saturação 15 | Zero Flashbacks"
+  },
+  S3: {
+    title: "Sessão 3: Melbourne — Pista Nova Pós-Calibração (N = 12 voltas)",
+    desc: "Validação em circuito de rua ondulado | Queda de 9,4 para 4,0 travamentos severos/volta na segunda metade"
+  }
+};
+
+function setSession(sid, btn) {
+  currentSession = sid;
+  document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('filter-title').textContent = SESSION_META[sid].title;
+  document.getElementById('filter-desc').textContent = SESSION_META[sid].desc;
+  renderAll();
+}
+
+function formatMsToLap(ms) {
+  const mins = Math.floor(ms / 60000);
+  const secs = ((ms % 60000) / 1000).toFixed(3).padStart(6, '0');
+  return `${mins}:${secs}`;
+}
+
+function renderSVGChart(filtered) {
+  const container = document.getElementById('svg-lap-chart');
+  if (!filtered.length) {
+    container.innerHTML = '<p style="padding:20px; color:#57606A;">Nenhuma volta para exibir com o filtro atual.</p>';
+    return;
+  }
+  const W = 600, H = 235, padL = 48, padR = 18, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const times = filtered.map(d => d.tempo_s);
+  const minT = Math.floor(Math.min(...times) - 1);
+  const maxT = Math.ceil(Math.max(...times) + 1);
+  const rangeT = Math.max(maxT - minT, 1);
+
+  const getX = (i) => padL + (filtered.length === 1 ? plotW / 2 : (i / (filtered.length - 1)) * plotW);
+  const getY = (t) => padT + plotH - ((t - minT) / rangeT) * plotH;
+
+  let gridLines = '';
+  const steps = 4;
+  for (let s = 0; s <= steps; s++) {
+    const val = minT + (rangeT * s) / steps;
+    const y = getY(val);
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E5E9F0" stroke-width="1"/>`;
+    gridLines += `<text x="${padL - 6}" y="${y + 4}" font-size="10" fill="#57606A" text-anchor="end">${val.toFixed(0)}s</text>`;
+  }
+
+  let polyPts = filtered.map((d, i) => `${getX(i).toFixed(1)},${getY(d.tempo_s).toFixed(1)}`).join(' ');
+  let circles = '';
+  filtered.forEach((d, i) => {
+    const cx = getX(i).toFixed(1);
+    const cy = getY(d.tempo_s).toFixed(1);
+    const color = d.valida ? '#137333' : '#C5221F';
+    circles += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${color}" stroke="#fff" stroke-width="1.5">
+      <title>${d.id} | Tempo: ${d.tempo_fmt} | Trav. Severos: ${d.trav_sev} | Válida: ${d.valida ? 'Sim' : 'Não'}</title>
+    </circle>`;
+    if (filtered.length <= 16 || i % 3 === 0 || i === filtered.length - 1) {
+      const lbl = currentSession === 'ALL' ? d.id.replace('_V', '-V') : `V${d.volta}`;
+      circles += `<text x="${cx}" y="${H - 10}" font-size="9" fill="#57606A" text-anchor="middle">${lbl}</text>`;
+    }
+  });
+
+  container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+    ${gridLines}
+    <polyline fill="none" stroke="#1B2A4A" stroke-width="2" points="${polyPts}" opacity="0.75"/>
+    ${circles}
+  </svg>`;
+}
+
+function renderAll() {
+  const onlyValid = document.getElementById('chk-valid').checked;
+  const sessionPool = currentSession === 'ALL' ? LAPS_DATA : LAPS_DATA.filter(d => d.sid === currentSession);
+  const filtered = onlyValid ? sessionPool.filter(d => d.valida) : sessionPool;
+
+  // KPIs
+  const validInPool = sessionPool.filter(d => d.valida);
+  const validRate = sessionPool.length ? (validInPool.length / sessionPool.length) * 100 : 0;
+  document.getElementById('kpi-n').textContent = `${filtered.length} voltas`;
+  document.getElementById('kpi-n-sub').textContent = `${validInPool.length} válidas / ${sessionPool.length - validInPool.length} invalidadas na sessão`;
+  document.getElementById('kpi-valid-rate').textContent = `${validRate.toFixed(1).replace('.', ',')}%`;
+
+  if (validInPool.length > 0) {
+    const bestMs = Math.min(...validInPool.map(d => d.tempo_ms));
+    const avgMs = validInPool.reduce((acc, d) => acc + d.tempo_ms, 0) / validInPool.length;
+    document.getElementById('kpi-best').textContent = formatMsToLap(bestMs);
+    document.getElementById('kpi-best-sub').textContent = `Média válidas: ${formatMsToLap(Math.round(avgMs))}`;
+  } else {
+    document.getElementById('kpi-best').textContent = "N/A";
+    document.getElementById('kpi-best-sub').textContent = "Sem voltas válidas no filtro";
+  }
+
+  const avgSev = filtered.length ? filtered.reduce((a, d) => a + d.trav_sev, 0) / filtered.length : 0;
+  const totSev = filtered.reduce((a, d) => a + d.trav_sev, 0);
+  document.getElementById('kpi-sev').textContent = `${avgSev.toFixed(2).replace('.', ',')} / v`;
+  document.getElementById('kpi-sev-sub').textContent = `${totSev} travamentos severos na amostra`;
+
+  const fbCount = filtered.filter(d => d.flashback).length;
+  const fbPct = filtered.length ? (fbCount / filtered.length) * 100 : 0;
+  document.getElementById('kpi-fb').textContent = `${fbCount} voltas`;
+  document.getElementById('kpi-fb-sub').textContent = `${fbPct.toFixed(1).replace('.', ',')}% da amostra filtrada`;
+
+  document.getElementById('chart-lap-subtitle').textContent = currentSession === 'ALL' ? 'Todas as 3 sessões' : SESSION_META[currentSession].title;
+  renderSVGChart(filtered);
+
+  // Curvas Table
+  const curvasFiltered = CURVAS_DATA.filter(c => {
+    if (currentSession === 'S1' || currentSession === 'S2') return c.circuito.includes('Interlagos');
+    if (currentSession === 'S3') return c.circuito.includes('Melbourne');
+    return true;
+  });
+  document.getElementById('tbody-curvas').innerHTML = curvasFiltered.map(c => {
+    const badge = c.ganho < 0
+      ? `<span class="badge badge-green">${c.ganho} ms</span>`
+      : (c.ganho > 0 ? `<span class="badge badge-amber">+${c.ganho} ms</span>` : `<span class="badge">Base S3</span>`);
+    return `<tr>
+      <td><strong>${c.id}</strong></td>
+      <td>${c.circuito}</td>
+      <td><strong>${c.curva}</strong></td>
+      <td>${c.nome}</td>
+      <td class="num">${c.gap_antes.toLocaleString('pt-BR')}</td>
+      <td class="num">${c.gap_depois.toLocaleString('pt-BR')}</td>
+      <td class="num">${badge}</td>
+      <td>${c.diagnostico}</td>
+    </tr>`;
+  }).join('');
+
+  // Laps Table
+  document.getElementById('table-count-label').textContent = `Exibindo ${filtered.length} de ${LAPS_DATA.length} registros`;
+  document.getElementById('tbody-laps').innerHTML = filtered.map(d => `<tr>
+    <td><strong>${d.id}</strong></td>
+    <td>${d.sessao}</td>
+    <td class="ctr">${d.volta}</td>
+    <td class="num"><strong>${d.tempo_fmt}</strong></td>
+    <td class="num">${d.s1_ms.toLocaleString('pt-BR')}</td>
+    <td class="num">${d.s2_ms.toLocaleString('pt-BR')}</td>
+    <td class="num">${d.s3_ms.toLocaleString('pt-BR')}</td>
+    <td class="num">${d.trav_tot}</td>
+    <td class="num"><strong>${d.trav_sev}</strong></td>
+    <td class="num">${d.rodadas}</td>
+    <td class="ctr">${d.flashback ? '<span class="badge badge-amber">Sim</span>' : 'Não'}</td>
+    <td class="ctr">${d.valida ? '<span class="badge badge-green">Sim</span>' : '<span class="badge badge-red">Não</span>'}</td>
+  </tr>`).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>

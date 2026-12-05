@@ -1,0 +1,11 @@
+﻿ID_Curva;Circuito;Curva;Nome_Curva;Sentido;Gap_Ref_Antes_ms;Gap_Ref_Depois_ms;Ganho_ms;Erro_Pedal_Distancia;Perda_Estimada_ms_Volta
+INT_T01;Interlagos (Brasil);T1;S do Senna (Entrada);Esquerda;841;450;-391;Freio 11,7m antes (era 41,5m);62
+INT_T02;Interlagos (Brasil);T2;S do Senna (Saída);Direita;474;616;142;Acelerador pleno 28,0m tarde;150
+INT_T08;Interlagos (Brasil);T8;Laranjinha;Direita;884;488;-396;Soltura brusca freio aos 60m;110
+INT_T10;Interlagos (Brasil);T10;Bico de Pato;Direita;691;557;-134;Atraso 42,3m corrigido na S2;0
+INT_T11;Interlagos (Brasil);T11;Mergulho;Esquerda;527;360;-167;Melhor modulação de saída;85
+INT_T13;Interlagos (Brasil);T13;Subida dos Boxes;Esquerda;321;362;41;Troca tardia de 4ª para 5ª;95
+MEL_T11;Melbourne (Austrália);T11;Ascari;Direita;13175;13175;0;Freio 34,7m antecipado;165
+MEL_T12;Melbourne (Austrália);T12;Stewart;Direita;1527;1527;0;Acelerador 41,6m atrasado;89
+MEL_T03;Melbourne (Austrália);T3;Chicane Fechada;Direita;1140;1140;0;Bloqueio traseiro (11,2m antes);75
+MEL_T01;Melbourne (Austrália);T1;Jones;Direita;577;577;0;Freio 13,3m antecipado;51
