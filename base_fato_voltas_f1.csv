@@ -38,3 +38,6 @@ S04_V01;S4;S4 - Melbourne (Corrida — Lobby 07/12/2026);Melbourne (Austrália);
 S05_V01;S5;S5 - Imola (Corrida — Lobby 07/12/2026);Imola (Itália);Atual (Lin. Freio 25 / Sat. 0);4;1:28.426;88426;88,426;27581;30459;30385;88,425;315;0;5;1;1;3;0,6;0;0;Não;Sim;Nenhum;88.426
 S06_V01;S6;S6 - Austria (Corrida — Lobby 07/12/2026);Spielberg (Áustria);Atual (Lin. Freio 25 / Sat. 0);3;1:12.775;72775;72,775;18187;32616;21972;72,775;309;0;0;0;0;0;0;0;0;Não;Sim;Nenhum;72.775
 S07_V01;S7;S7 - Interlagos (Corrida — Lobby 07/12/2026);Interlagos (Brasil);Atual (Lin. Freio 25 / Sat. 0);15;1:22.890;82890;82,89;21192;42723;18973;82,888;310;0;0;0;0;0;0;0;0;Não;Sim;Nenhum;82.89
+S08_V10;S8;S8 - Interlagos (Calibração Kit RSE — 15/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 0);10;1:16.157;76157;76,157;18869;39711;17577;76,157;310;0;;;;;;;;;Sim;Nenhum;76.157
+S08_V17;S8;S8 - Interlagos (Calibração Kit RSE — 15/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 20);17;1:15.092;75092;75,092;;;;;310;;;;;;;;;;;;
+S08_V19;S8;S8 - Interlagos (Calibração Kit RSE — 15/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 30);19;1:15.480;75480;75,48;19402;38343;17735;75,48;310;0;;;;;;;;;Sim;Nenhum;75.48
