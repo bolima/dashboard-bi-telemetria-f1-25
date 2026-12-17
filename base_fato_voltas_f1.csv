@@ -41,3 +41,6 @@ S07_V01;S7;S7 - Interlagos (Corrida — Lobby 07/12/2026);Interlagos (Brasil);At
 S08_V10;S8;S8 - Interlagos (Calibração Kit RSE — 15/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 0);10;1:16.157;76157;76,157;18869;39711;17577;76,157;310;0;;;;;;;;;Sim;Nenhum;76.157
 S08_V17;S8;S8 - Interlagos (Calibração Kit RSE — 15/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 20);17;1:15.092;75092;75,092;;;;;310;;;;;;;;;;;;
 S08_V19;S8;S8 - Interlagos (Calibração Kit RSE — 15/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 30);19;1:15.480;75480;75,48;19402;38343;17735;75,48;310;0;;;;;;;;;Sim;Nenhum;75.48
+S09_V02;S9;S9 - Interlagos (Modo Novo — 16/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 30);2;1:15.989;75989;75,989;18860;39204;17924;75,988;311;0;4;2;1;1;0,25;0;0;Não;Sim;Nenhum;75.989
+S10_V09;S10;S10 - Interlagos (Volume Modo Novo — 16/12/2026);Interlagos (Brasil);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 30);9;1:15.113;75113;75,113;19029;37698;18385;75,112;311;0;6;0;4;2;0,33;0;0;Não;Sim;Nenhum;75.113
+S11_V12;S11;S11 - Monza (Volume Modo Novo — 16/12/2026);Monza (Itália);Kit RSE elastômero médio (Lin. Freio 0 / Sat. 30);12;1:29.418;89418;89,418;28597;30399;30422;89,418;321;0;3;2;1;0;0,0;0;0;Não;Sim;Nenhum;89.418
